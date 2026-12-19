@@ -237,6 +237,12 @@ h1,h2,h3,h4,p,li,label,span,div{{color:inherit}}
   background:var(--input)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:12px!important}}
 .stApp input,.stApp textarea{{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}}
 [data-baseweb="select"] span,[data-baseweb="select"] div{{color:var(--ink)}}
+[data-testid="stSelectbox"] div:has(> input),[data-testid="stSelectbox"] .react-aria-ComboBox>div,[data-testid="stSelectbox"] button{{background:var(--input)!important;color:var(--ink)!important;border-color:var(--line)!important}}
+[data-testid="stSelectbox"] div:has(> input):focus-within{{border-color:var(--acc)!important}}
+[data-testid="stSelectbox"] input::placeholder{{color:var(--mut)!important;-webkit-text-fill-color:var(--mut)}}
+.react-aria-Popover,.react-aria-ListBox,[role="listbox"]{{background:var(--side)!important;color:var(--ink)!important;border-color:var(--line)!important}}
+[role="option"]{{color:var(--ink)!important;background:transparent!important}}
+[role="option"][data-focused],[role="option"]:hover,[role="option"][aria-selected="true"]{{background:var(--soft)!important}}
 [data-testid="stVerticalBlockBorderWrapper"]{{background:var(--panel);border-color:var(--line)!important;border-radius:18px!important}}
 [data-testid="stForm"]{{background:var(--panel);border:1px solid var(--line);border-radius:18px}}
 .stTabs [data-baseweb="tab-list"]{{gap:.3rem;border-bottom:1px solid var(--line)}}

@@ -3,14 +3,12 @@
 DTET group project (Group 8), IIM Bodh Gaya, Term V.
 A Streamlit prototype with a project showcase, a live multi-role app
 (Student, Professor, PGP Office), architecture diagrams, KPIs/ROI and governance.
-
-All people in the live app, classes, menus and companies are sample data.
+Black glass and White themes. All people, classes, menus and companies in the live app are sample data.
 """
 import sqlite3
 import datetime as dt
 from zoneinfo import ZoneInfo
 
-import pandas as pd
 import streamlit as st
 
 st.set_page_config(page_title="CampusOne", page_icon=":material/school:", layout="wide")
@@ -19,26 +17,6 @@ IST = ZoneInfo("Asia/Kolkata")
 def now(): return dt.datetime.now(IST)
 def today(): return now().date()
 def ts(): return now().isoformat(timespec="seconds")
-
-# ----------------------------------------------------------------- style
-st.markdown("""
-<style>
-.hero{background:#0b1f4b;color:#fff;border-radius:16px;padding:26px 28px;margin-bottom:18px}
-.hero h1{color:#fff;margin:0 0 6px;font-size:2.3rem}
-.hero h1 span{color:#ff6aa3}
-.hero p{color:#d4dcf0;font-size:1.08rem;margin:0 0 12px}
-.pill{display:inline-block;background:#e0115f;color:#fff;border-radius:99px;padding:3px 12px;margin:4px 6px 0 0;font-size:.9rem}
-.pill.soft{background:#22397a}
-.status{display:inline-block;border:1px solid #9fb0d4;color:#d4dcf0;border-radius:99px;padding:2px 10px;font-size:.85rem;margin-bottom:10px}
-.member{border:1px solid #dde3ef;border-radius:12px;padding:12px;text-align:center;margin-bottom:12px}
-.member .av{width:46px;height:46px;border-radius:50%;background:#0b1f4b;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-weight:700}
-.member b{display:block}
-.member small{color:#5a6b8c}
-.idcard{background:#0b1f4b;color:#fff;border-radius:18px;padding:20px;display:flex;gap:16px;align-items:center;max-width:460px}
-.idcard .ph{width:80px;height:100px;border-radius:12px;background:#e8edf8;color:#0b1f4b;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700}
-.idcard small{color:#c9d4ee}
-</style>
-""", unsafe_allow_html=True)
 
 # ----------------------------------------------------------------- sample reference data
 TEAM = [("Saurav Kumar", "MBA/4059/11"), ("Adhithya K A", "MBA/2005/11"), ("Krishnan M U", "MBA/4037/11"),
@@ -146,132 +124,251 @@ def placement_status(sid):
     return "Applied" if stages else "Not started"
 def initials(name): return "".join(w[0] for w in name.split()[:2]).upper()
 
+
+# ----------------------------------------------------------------- theme
+if "theme" not in st.session_state:
+    st.session_state.theme = "Black glass"
+DARK = st.session_state.theme != "White"
+V = dict(bg="#05060a", panel="rgba(255,255,255,0.045)", panel2="rgba(255,255,255,0.08)", line="rgba(255,255,255,0.10)",
+         ink="#f3f5fa", mut="#9aa3b8", soft="rgba(255,255,255,0.06)", side="#0b0c12", input="#11131b") if DARK else \
+    dict(bg="#f5f6fa", panel="#ffffff", panel2="#f0f2f8", line="#e2e6ef", ink="#0b1f4b", mut="#5a6b8c",
+         soft="#eef1f7", side="#ffffff", input="#f3f5fa")
+ACC, BLUE, GREEN, AMBER, RED = "#e0115f", "#2f7bff", "#1fc77e", "#f5a524", "#ff4d6d"
+
+st.markdown(f"""
+<style>
+:root{{--bg:{V['bg']};--panel:{V['panel']};--panel2:{V['panel2']};--line:{V['line']};--ink:{V['ink']};--mut:{V['mut']};
+--soft:{V['soft']};--side:{V['side']};--input:{V['input']};--acc:{ACC};--blue:{BLUE};--green:{GREEN};--amber:{AMBER};--red:{RED}}}
+.stApp,[data-testid="stAppViewContainer"]{{background:var(--bg)!important;color:var(--ink)}}
+[data-testid="stHeader"]{{background:transparent!important}}
+#MainMenu,footer,[data-testid="stDecoration"]{{visibility:hidden}}
+.block-container{{padding-top:2.2rem;max-width:1280px}}
+h1,h2,h3,h4,p,li,label,span,div{{color:inherit}}
+.stApp h1,.stApp h2,.stApp h3{{color:var(--ink)!important;letter-spacing:-.02em}}
+.stMarkdown p,.stMarkdown li{{color:var(--ink)}}
+[data-testid="stSidebar"]{{background:var(--side)!important;border-right:1px solid var(--line)}}
+[data-testid="stSidebar"] > div:first-child{{padding-top:1.2rem}}
+[data-testid="stSidebar"] .stButton>button{{justify-content:flex-start;border-radius:999px;border:1px solid transparent;
+  background:transparent;color:var(--mut);font-weight:600;padding:.45rem .9rem;transition:all .15s}}
+[data-testid="stSidebar"] .stButton>button:hover{{background:var(--soft);color:var(--ink)}}
+[data-testid="stSidebar"] .stButton>button[kind="primary"]{{background:var(--panel2);color:var(--ink);border-color:var(--line)}}
+[data-testid="stWidgetLabel"] p,.stApp label{{color:var(--mut)!important;font-weight:600}}
+[data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="select"]>div,[data-baseweb="textarea"],.stTextArea textarea,.stDateInput input,.stNumberInput input{{
+  background:var(--input)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:12px!important}}
+.stApp input,.stApp textarea{{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}}
+[data-baseweb="select"] span,[data-baseweb="select"] div{{color:var(--ink)}}
+[data-testid="stVerticalBlockBorderWrapper"]{{background:var(--panel);border-color:var(--line)!important;border-radius:18px!important}}
+[data-testid="stForm"]{{background:var(--panel);border:1px solid var(--line);border-radius:18px}}
+.stTabs [data-baseweb="tab-list"]{{gap:.3rem;border-bottom:1px solid var(--line)}}
+.stTabs [data-baseweb="tab"]{{color:var(--mut);border-radius:999px 999px 0 0;padding:.4rem .9rem}}
+.stTabs [aria-selected="true"]{{color:var(--ink)!important}}
+.stButton>button,.stFormSubmitButton>button{{border-radius:999px;font-weight:600}}
+.stButton>button[kind="secondary"]{{background:var(--panel2);color:var(--ink);border-color:var(--line)}}
+[data-testid="stExpander"] details{{background:var(--panel);border-color:var(--line);border-radius:18px}}
+[data-testid="stExpander"] summary{{color:var(--ink)}}
+[data-testid="stCaptionContainer"]{{color:var(--mut)!important}}
+.stAlert{{border-radius:14px}}
+[data-testid="stSidebar"] button div,[data-testid="stSidebar"] button p{{justify-content:flex-start!important;text-align:left!important;width:100%}}
+[data-testid="stSidebar"] [data-testid="stBaseButton-tertiary"]{{color:var(--mut)!important;padding:.5rem .9rem;border-radius:999px}}
+[data-testid="stSidebar"] [data-testid="stBaseButton-tertiary"]:hover{{background:var(--soft)!important;color:var(--ink)!important}}
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"]{{background:var(--panel2)!important;color:var(--ink)!important;border:1px solid var(--line)!important;padding:.5rem .9rem;border-radius:999px}}
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] p,[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] span{{color:var(--ink)!important}}
+button[data-variant="segmented_control"]{{background:var(--panel)!important;border:1px solid var(--line)!important;transition:all .15s}}
+button[data-variant="segmented_control"] p{{color:var(--mut)!important;font-weight:600}}
+button[data-variant="segmented_control"]:hover{{background:var(--panel2)!important}}
+button[data-variant="segmented_control"][aria-checked="true"]{{background:{ACC}!important;border-color:{ACC}!important}}
+button[data-variant="segmented_control"][aria-checked="true"] p{{color:#fff!important}}
+[data-testid="stButtonGroup"] button{{border-radius:999px!important;margin-right:6px;padding:.35rem 1rem}}
+[data-testid="stButtonGroup"] > div{{gap:6px}}
+[data-testid="stTab"],[data-testid="stTab"] p{{color:var(--mut)!important;opacity:1!important}}
+[data-testid="stTab"][aria-selected="true"],[data-testid="stTab"][aria-selected="true"] p{{color:var(--ink)!important;font-weight:700}}
+[data-testid="stToggle"] p,.stCheckbox p{{color:var(--ink)!important}}
+[data-testid="stBaseButton-secondary"]{{background:var(--panel2)!important;color:var(--ink)!important;border-color:var(--line)!important}}
+[data-testid="stBaseButton-secondary"] p{{color:var(--ink)!important}}
+blockquote{{border-left:3px solid var(--line)!important;color:var(--mut)!important}}
+/* custom components */
+.kick{{font-size:.78rem;color:var(--mut);font-weight:600;margin-bottom:2px}}
+.ptitle{{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}}
+.ptitle h1{{font-size:2rem!important;margin:0!important;padding:0!important;font-weight:800}}
+.chip{{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;
+  padding:6px 13px;font-size:.78rem;font-weight:700;color:var(--ink);white-space:nowrap}}
+.chip i{{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}}
+.kpis{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0 0 16px}}
+.kpi{{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}}
+.kpi small{{color:var(--mut);font-weight:600;font-size:.78rem}}
+.kpi b{{display:block;font-size:1.9rem;line-height:1.15;font-weight:800;letter-spacing:-.02em}}
+.ico{{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.05rem;flex:none}}
+.card{{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px}}
+.card h3{{margin:0!important;padding:0!important;font-size:1.08rem!important;font-weight:800}}
+.card .sub{{color:var(--mut);font-size:.8rem;margin:3px 0 12px}}
+table.t{{width:100%;border-collapse:collapse;font-size:.9rem;border:0!important;margin:0!important}}
+table.t th{{text-align:left;color:var(--mut);font-weight:600;font-size:.8rem;padding:9px 8px;border-bottom:1px solid var(--line)}}
+table.t th,table.t td{{border-left:0!important;border-right:0!important;border-top:0!important;background:transparent!important}}
+table.t td{{padding:11px 8px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top}}
+table.t tr:last-child td{{border-bottom:0}}
+.badge{{display:inline-block;border-radius:8px;padding:2px 9px;font-size:.76rem;font-weight:700;white-space:nowrap}}
+.b-red{{background:rgba(255,77,109,.16);color:{RED}}}.b-green{{background:rgba(31,199,126,.16);color:{GREEN}}}
+.b-amber{{background:rgba(245,165,36,.16);color:{AMBER}}}.b-blue{{background:rgba(47,123,255,.16);color:{BLUE}}}
+.b-grey{{background:var(--soft);color:var(--mut)}}
+.bars .r{{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:12px;align-items:center;padding:7px 0;font-size:.86rem;font-weight:700}}
+.bars .tr{{height:7px;border-radius:99px;background:var(--soft);overflow:hidden}}.bars .tr i{{display:block;height:100%;border-radius:99px}}
+.bars .v{{text-align:right}}
+.hero{{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:34px 36px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-bottom:22px}}
+.hero h2{{font-size:3.2rem!important;line-height:1.02!important;font-weight:850;margin:0 0 18px!important;padding:0!important}}
+.hero h2 .grad{{background:linear-gradient(90deg,{ACC},#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}}
+.hero p{{color:var(--mut)!important;font-size:1rem;max-width:560px}}
+.tags span{{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin:10px 6px 0 0;font-size:.76rem;font-weight:700;color:var(--ink);background:var(--soft)}}
+.mini{{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:.88rem}}
+.mini small{{display:block;color:var(--mut);font-size:.74rem;font-weight:600}}
+.team{{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}}
+.mem{{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}}
+.mem .av{{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}}
+.mem b{{display:block;font-size:.92rem}}.mem code{{background:none;color:var(--mut);font-size:.78rem;padding:0}}
+.brand{{display:flex;gap:10px;align-items:center;padding:4px 4px 16px;margin-bottom:10px;border-bottom:1px solid var(--line)}}
+.brand .lg{{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,{ACC},#2b0b3f);border:1px solid var(--line)}}
+.brand b{{display:block;color:var(--ink)}}.brand small{{color:var(--mut);font-size:.74rem}}
+.idc{{background:linear-gradient(135deg,#0b1f4b,#1d0b3f);color:#fff;border-radius:20px;padding:22px;display:flex;gap:18px;align-items:center;border:1px solid var(--line);margin-bottom:14px}}
+.idc .ph{{width:84px;height:104px;border-radius:14px;background:#e8edf8;color:#0b1f4b;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:800;flex:none}}
+.idc small{{color:#c9d4ee}}
+.hint{{color:var(--mut);font-size:.8rem}}
+@media(max-width:800px){{.hero{{grid-template-columns:1fr}}.hero h2{{font-size:2.3rem!important}}}}
+</style>""", unsafe_allow_html=True)
+
+from html import escape as esc
+COLORS = [BLUE, ACC, GREEN, AMBER, "#8b5cf6", "#14b8a6", "#f97316", "#ec4899", "#6366f1", "#22c55e"]
+
+def header(title, chip=None, kicker="CampusOne"):
+    st.markdown(f'<div class="ptitle"><div><div class="kick">{kicker}</div><h1>{title}</h1></div>'
+                f'{f"<span class=chip><i></i>{chip}</span>" if chip else ""}</div>', unsafe_allow_html=True)
+
+def kpis(items):
+    """items: (label, value, icon_char, color)"""
+    st.markdown('<div class="kpis">' + "".join(
+        f'<div class="kpi"><div><small>{esc(l)}</small><b style="color:{c if hl else "var(--ink)"}">{esc(str(v))}</b></div>'
+        f'<div class="ico" style="background:{c}">{i}</div></div>' for l, v, i, c, *rest in items for hl in [rest[0] if rest else False]) + '</div>',
+        unsafe_allow_html=True)
+
+def badge(text, kind="grey"): return f'<span class="badge b-{kind}">{esc(text)}</span>'
+
+def table(cols, rows):
+    """rows: list of lists; cells that start with '<span' are trusted HTML, others are escaped."""
+    cell = lambda x: x if isinstance(x, str) and x.startswith("<span") else esc(str(x))
+    return ('<table class="t"><tr>' + "".join(f"<th>{esc(c)}</th>" for c in cols) + "</tr>" +
+            "".join("<tr>" + "".join(f"<td>{cell(x)}</td>" for x in r) + "</tr>" for r in rows) + "</table>")
+
+def bars(items, maxv=None, fmt=lambda v: f"{v:g}"):
+    """items: (label, value, color)"""
+    m = maxv or max([v for _, v, _ in items] + [1])
+    return '<div class="bars">' + "".join(
+        f'<div class="r"><span>{esc(l)}</span><div class="tr"><i style="width:{v / m * 100:.0f}%;background:{c}"></i></div>'
+        f'<span class="v">{fmt(v)}</span></div>' for l, v, c in items) + "</div>"
+
+def card(title, sub, body):
+    st.markdown(f'<div class="card"><h3>{title}</h3><div class="sub">{sub}</div>{body}</div>', unsafe_allow_html=True)
+
+def stage_badge(s): return badge(STAGE_LABEL[s], "green" if s == "offer" else "red" if s == "rejected" else "amber")
+def status_badge(s): return badge(s.capitalize(), "green" if s == "approved" else "red" if s == "rejected" else "amber")
+
 # ================================================================= PAGES
 def page_project():
-    st.markdown("""
-    <div class="hero">
-      <span class="status">Prototype live · 3 roles · 6 modules</span>
-      <h1>Campus<span>One</span></h1>
-      <p>One app for campus life. Students, professors and the PGP office share one platform for classes,
-      assignments, leave, laundry, placements and a privacy-first digital ID, instead of scattered WhatsApp
-      groups, emails, paper forms and notice boards.</p>
-      <span class="pill">Digital Transformation &amp; Emerging Technology</span>
-      <span class="pill">MBA group project · Group 8</span>
-      <span class="pill soft">Track 1: vibe-coded campus app</span>
-      <span class="pill soft">Leave decision: days → hours</span>
-    </div>""", unsafe_allow_html=True)
-
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("User roles", "3", help="Student, Professor, PGP Office")
-    c2.metric("Modules", "6", help="Today, Assignments, Leave, Laundry, Placements, ID card")
-    c3.metric("Channels replaced", "5+", help="WhatsApp groups, email, paper forms, notice boards, spreadsheets")
-    c4.metric("Restricted ID access", "Logged", help="Opens only with a purpose. "+"Every access is logged and visible to the student")
-
-    st.subheader("Team")
-    st.caption(f"{len(TEAM)} members")
-    cols = st.columns(5)
-    for i, (name, reg) in enumerate(TEAM):
-        cols[i % 5].markdown(f'<div class="member"><div class="av">{initials(name)}</div><b>{name}</b><small>{reg}</small></div>',
-                             unsafe_allow_html=True)
-    st.info("Use the sidebar: **Live app** to try the prototype as a student, professor or PGP office; "
-            "**Architecture** for diagrams; **KPIs and ROI** for the business case.")
+    header("Project and team", "Prototype live · 3 roles · 6 modules")
+    st.markdown(f"""
+<div class="hero"><div>
+  <h2>Campus life,<br><span class="grad">in one app</span></h2>
+  <p>Students, professors and the PGP office share one platform for classes, assignments, leave, laundry,
+  placements and a privacy-first digital ID, instead of scattered WhatsApp groups, emails, paper forms and notice boards.</p>
+  <div class="tags"><span>Digital Transformation &amp; Emerging Technology</span><span>MBA group project · Group 8</span>
+  <span>Track 1: vibe-coded campus app</span><span>Leave decision: days → hours</span></div>
+</div><div>
+  <div class="mini"><small>Next class · 09:00</small>Digital Transformation &amp; ET · <b>CR-3</b></div>
+  <div class="mini"><small>Leave · PGP Office</small>Approved in 3 hours {badge("Approved", "green")}</div>
+  <div class="mini"><small>Placement · Northwind Consulting</small>Applications close in 2 days {badge("Shortlisted", "amber")}</div>
+  <div class="mini"><small>ID card · access log</small>Opened for a hostel check, visible to the student {badge("Logged", "blue")}</div>
+</div></div>""", unsafe_allow_html=True)
+    st.markdown(f'<div class="ptitle"><h3 style="margin:0">Team</h3><span class="hint">{len(TEAM)} members</span></div>', unsafe_allow_html=True)
+    st.markdown('<div class="team">' + "".join(
+        f'<div class="mem"><div class="av" style="background:{COLORS[i % len(COLORS)]}">{initials(n)}</div><div><b>{esc(n)}</b><code>{r}</code></div></div>'
+        for i, (n, r) in enumerate(TEAM)) + "</div>", unsafe_allow_html=True)
 
 
 def page_problem():
-    st.title("Problem and customer journey")
-    st.markdown("""
-A student's day at IIM Bodh Gaya is spread across disconnected channels:
-
-- **Class schedules and venue changes** arrive on WhatsApp groups and email.
-- **Assignments** live in one tool, while professors' feedback comes separately.
-- **Leave applications** are paper or email based; students wait days for a decision.
-- **Laundry and mess** information sits on notice boards; laundry slots are first-come, first-argued.
-- **Placement updates** (companies, deadlines, test and interview dates) are scattered across mails and sheets.
-
-Nobody has one view of the day, and the office has no live data (for example, how long leave approvals take).
-This is the *siloed architecture* problem from our enterprise-architecture session.
-""")
-    st.subheader("Customer journey: applying for leave")
-    before = pd.DataFrame([
-        ("Find the form", "Ask seniors or the office which form to use", "Confused"),
-        ("Fill and sign", "Print, fill, get a signature", "Annoyed"),
-        ("Submit", "Walk to the PGP office during working hours", "Frustrated"),
-        ("Wait", "No status; follow up by email or visit", "Anxious"),
-        ("Decision", "Hear back in about 1 to 3 days", "Relieved or upset")],
-        columns=["Stage", "Today (without CampusOne)", "Feeling"])
-    after = pd.DataFrame([
-        ("Open app", "Leave section in CampusOne", "Easy"),
-        ("Fill form", "Dates, type, reason on the phone", "Quick"),
-        ("Submit", "Instant, from anywhere", "Confident"),
-        ("Track", "Status visible: pending, approved, rejected", "Informed"),
-        ("Decision", "Office decides in the app, remark visible", "Satisfied")],
-        columns=["Stage", "With CampusOne", "Feeling"])
-    c1, c2 = st.columns(2)
-    c1.markdown("**Before**"); c1.dataframe(before, hide_index=True, width="stretch")
-    c2.markdown("**After**"); c2.dataframe(after, hide_index=True, width="stretch")
+    header("Problem and journey", "Observed on campus")
+    kpis([("Channels students juggle", "5+", "≡", BLUE), ("Leave decision today", "1–3 days", "⧗", RED, True),
+          ("Live data for the office", "None", "?", AMBER), ("With CampusOne", "1 app", "✓", GREEN, True)])
+    card("Where a student's day is scattered today", "The siloed-architecture problem from our enterprise architecture session", table(
+        ["Need", "Today", "Pain"],
+        [["Class schedule and venue changes", "WhatsApp groups, email", badge("Missed updates", "red")],
+         ["Assignments and feedback", "One tool for work, feedback elsewhere", badge("Scattered", "amber")],
+         ["Leave applications", "Paper or email to the office", badge("Days of waiting", "red")],
+         ["Laundry and mess", "Notice boards, first come first served", badge("Queues, disputes", "amber")],
+         ["Placements", "Mails and sheets for deadlines and dates", badge("Missed deadlines", "red")]]))
+    a, b = st.columns(2)
+    with a:
+        card("Applying for leave: today", "Customer journey without CampusOne", table(["Stage", "What happens", "Feeling"], [
+            ["Find the form", "Ask seniors or the office", badge("Confused", "amber")],
+            ["Fill and sign", "Print, fill, get a signature", badge("Annoyed", "amber")],
+            ["Submit", "Walk to the office in working hours", badge("Frustrated", "red")],
+            ["Wait", "No status; follow up by email", badge("Anxious", "red")],
+            ["Decision", "About 1 to 3 days", badge("Relieved or upset", "grey")]]))
+    with b:
+        card("Applying for leave: with CampusOne", "Same journey in the app", table(["Stage", "What happens", "Feeling"], [
+            ["Open app", "Leave section", badge("Easy", "green")],
+            ["Fill form", "Dates, type, reason on the phone", badge("Quick", "green")],
+            ["Submit", "Instant, from anywhere", badge("Confident", "green")],
+            ["Track", "Pending, approved or rejected, live", badge("Informed", "green")],
+            ["Decision", "Office decides in the app with a remark", badge("Satisfied", "green")]]))
 
 
 # ----------------------------------------------------------------- live app
+def pick(label, options, key, fmt=str, default=None):
+    """Smooth segmented picker that never returns None."""
+    val = st.segmented_control(label, options, format_func=fmt, key=key, default=default if default is not None else options[0])
+    return val if val is not None else (default if default is not None else options[0])
+
+
 def student_today(sid):
-    wd = today().weekday()
-    classes = TIMETABLE[wd]
-    n = mins_now()
+    wd = today().weekday(); classes = TIMETABLE[wd]; n = mins_now()
     nxt = next((c for c in classes if n < hm(c[1])), None)
-    if nxt:
-        st.success(f"**{'In class now' if n >= hm(nxt[0]) else 'Next class at ' + nxt[0]}:** {nxt[2]}  \nVenue: **{nxt[3]}** · {nxt[4]}")
-    else:
-        st.info("No more classes today.")
-    c1, c2 = st.columns(2)
-    with c1:
-        st.markdown("**Today's classes**")
-        if classes:
-            st.dataframe(pd.DataFrame(classes, columns=["Start", "End", "Course", "Venue", "Faculty"]), hide_index=True, width="stretch")
-        else:
-            st.write("No classes today.")
-        st.markdown("**Due soon**")
-        mine = {s["assignment_id"] for s in q("SELECT assignment_id FROM submissions WHERE student=?", (sid,))}
-        due = [a for a in q("SELECT * FROM assignments ORDER BY due") if a["id"] not in mine and days_to(a["due"]) >= 0][:3]
-        for a in due:
-            st.write(f"- {a['title']} ({a['course']}) · **{due_text(a['due'])}**")
-        if not due: st.write("Nothing pending.")
-    with c2:
-        st.markdown("**Mess menu**")
+    mine = {s["assignment_id"] for s in q("SELECT assignment_id FROM submissions WHERE student=?", (sid,))}
+    due = [x for x in q("SELECT * FROM assignments ORDER BY due") if x["id"] not in mine and days_to(x["due"]) >= 0]
+    kpis([("Next class", nxt[0] if nxt else "Done", "◷", BLUE), ("Venue", nxt[3] if nxt else "–", "⌖", ACC),
+          ("Tasks due", len(due), "!", AMBER), ("Placement", placement_status(sid), "★", GREEN)])
+    a, b = st.columns([3, 2])
+    with a:
+        card("Today's classes", today().strftime("%A, %d %B"),
+             table(["Time", "Course", "Venue", "Faculty"],
+                   [[f"{c[0]}–{c[1]}", c[2], c[3], c[4]] for c in classes]) if classes else '<span class="hint">No classes today.</span>')
+        card("Due soon", "Assignments you haven't submitted",
+             table(["Assignment", "Course", "Due"], [[x["title"], x["course"], badge(due_text(x["due"]), "red" if days_to(x["due"]) <= 1 else "amber")] for x in due[:4]])
+             if due else '<span class="hint">Nothing pending.</span>')
+    with b:
         rows = []
-        for i, (meal, start, end) in enumerate(MEALS):
-            serving = hm(start) <= n < hm(end)
-            rows.append((meal, f"{start}–{end}", MENU[wd][i] + ("  ← serving now" if serving else "")))
-        st.dataframe(pd.DataFrame(rows, columns=["Meal", "Time", "Menu"]), hide_index=True, width="stretch")
-        st.markdown("**My status**")
+        for i, (meal, s0, s1) in enumerate(MEALS):
+            rows.append([meal, f"{s0}–{s1}", MENU[wd][i], badge("Now", "green") if hm(s0) <= n < hm(s1) else ""])
+        card("Mess menu", "Today", table(["Meal", "Time", "Menu", ""], rows))
         ln = q("SELECT * FROM laundry WHERE student=? AND day>=? ORDER BY day,hour LIMIT 1", (sid, today().isoformat()))
         lv = q("SELECT * FROM leaves WHERE student=? ORDER BY id DESC LIMIT 1", (sid,))
-        if ln:
-            b = ln[0]
-            st.write(f"- Laundry: {fmt(b['day'])}, {b['hour']:02d}:00 · machine {b['machine']}")
-        else:
-            st.write("- Laundry: no booking")
-        if lv:
-            l = lv[0]
-            st.write(f"- Latest leave: {fmt(l['from_d'])}–{fmt(l['to_d'])} · {l['status']}")
-        else:
-            st.write("- Latest leave: none")
-        st.write(f"- Placement: **{placement_status(sid)}**")
+        card("My status", "Live from the shared database", table(["", ""], [
+            ["Laundry", f"{fmt(ln[0]['day'])}, {ln[0]['hour']:02d}:00 · machine {ln[0]['machine']}" if ln else "No booking"],
+            ["Latest leave", status_badge(lv[0]["status"]) if lv else "None"],
+            ["Placement", badge(placement_status(sid), "green" if placement_status(sid) == "Placed" else "blue")]]))
 
 
 def student_assignments(sid):
-    for a in q("SELECT * FROM assignments ORDER BY due"):
-        sub = q("SELECT * FROM submissions WHERE assignment_id=? AND student=?", (a["id"], sid))
+    for x in q("SELECT * FROM assignments ORDER BY due"):
+        sub = q("SELECT * FROM submissions WHERE assignment_id=? AND student=?", (x["id"], sid))
         with st.container(border=True):
-            st.markdown(f"**{a['title']}** · {a['course']} · {a['prof']} · *{'Submitted' if sub else due_text(a['due'])}*")
-            if a["descr"]: st.caption(a["descr"])
+            st.markdown(f"**{esc(x['title'])}** &nbsp; {badge('Submitted', 'green') if sub else badge(due_text(x['due']), 'amber')}"
+                        f"<div class='hint'>{esc(x['course'])} · {esc(x['prof'])}</div>", unsafe_allow_html=True)
+            if x["descr"]: st.caption(x["descr"])
             if sub:
-                st.write(f"Your submission: {sub[0]['content']}")
-                st.write(f"Professor's comment: {sub[0]['comment']}" if sub[0]["comment"] else "Awaiting feedback.")
+                st.markdown(f"**Your submission:** {esc(sub[0]['content'])}")
+                st.markdown(f"**Professor's comment:** {esc(sub[0]['comment'])}" if sub[0]["comment"] else "<span class='hint'>Awaiting feedback.</span>", unsafe_allow_html=True)
             else:
-                txt = st.text_area("Your submission (link or note)", key=f"sub{a['id']}")
-                if st.button("Submit", key=f"sb{a['id']}", type="primary"):
+                txt = st.text_area("Your submission (link or note)", key=f"sub{x['id']}", height=80)
+                if st.button("Submit", key=f"sb{x['id']}", type="primary"):
                     if txt.strip():
-                        run("INSERT OR REPLACE INTO submissions VALUES(?,?,?,?,'')", (a["id"], sid, txt.strip(), ts()))
-                        st.rerun()
+                        run("INSERT OR REPLACE INTO submissions VALUES(?,?,?,?,'')", (x["id"], sid, txt.strip(), ts())); st.rerun()
                     else:
                         st.warning("Write something before submitting.")
 
@@ -279,10 +376,9 @@ def student_assignments(sid):
 def student_leave(sid):
     with st.form("leave", clear_on_submit=True):
         c1, c2, c3 = st.columns(3)
-        f = c1.date_input("From", today())
-        t = c2.date_input("To", today())
+        f = c1.date_input("From", today()); t = c2.date_input("To", today())
         typ = c3.selectbox("Type", ["Medical", "Family", "Placement / internship", "Personal"])
-        reason = st.text_area("Reason (only the PGP office sees this)")
+        reason = st.text_area("Reason (only the PGP office sees this)", height=80)
         if st.form_submit_button("Submit application", type="primary"):
             if t < f: st.error("The end date must be on or after the start date.")
             elif not reason.strip(): st.error("Add a short reason.")
@@ -290,41 +386,36 @@ def student_leave(sid):
                 run("INSERT INTO leaves(student,from_d,to_d,type,reason,status,remark,applied) VALUES(?,?,?,?,?,'pending','',?)",
                     (sid, f.isoformat(), t.isoformat(), typ, reason.strip(), ts()))
                 st.success("Sent to the PGP office.")
-    rows = q("SELECT from_d,to_d,type,status,remark FROM leaves WHERE student=? ORDER BY id DESC", (sid,))
-    st.markdown("**My applications**")
-    if rows:
-        st.dataframe(pd.DataFrame(rows).rename(columns={"from_d": "From", "to_d": "To", "type": "Type", "status": "Status", "remark": "Office remark"}),
-                     hide_index=True, width="stretch")
-    else:
-        st.write("No applications yet.")
+    rows = q("SELECT * FROM leaves WHERE student=? ORDER BY id DESC", (sid,))
+    card("My applications", "Status updates live when the office decides",
+         table(["Dates", "Type", "Status", "Office remark"], [[f"{fmt(l['from_d'])} – {fmt(l['to_d'])}", l["type"], status_badge(l["status"]), l["remark"] or "–"] for l in rows])
+         if rows else '<span class="hint">No applications yet.</span>')
 
 
 def student_laundry(sid):
-    st.caption("Hostel laundry room, 2 machines, 1-hour slots. Fair use: at most 2 upcoming bookings per student.")
+    st.markdown("<span class='hint'>Hostel laundry room · 2 machines · 1-hour slots · at most 2 upcoming bookings per student</span>", unsafe_allow_html=True)
     days = [today() + dt.timedelta(days=i) for i in range(7)]
-    day = st.radio("Day", days, format_func=lambda d: "Today" if d == today() else d.strftime("%a %d"), horizontal=True)
+    day = pick("Day", days, "lday", fmt=lambda d: "Today" if d == today() else d.strftime("%a %d"))
     booked = {(r["hour"], r["machine"]): r["student"] for r in q("SELECT * FROM laundry WHERE day=?", (day.isoformat(),))}
     upcoming = q("SELECT COUNT(*) c FROM laundry WHERE student=? AND day>=?", (sid, today().isoformat()))[0]["c"]
-    hdr = st.columns([1, 2, 2]); hdr[0].markdown("**Time**"); hdr[1].markdown("**Machine 1**"); hdr[2].markdown("**Machine 2**")
-    for h in HOURS:
-        cols = st.columns([1, 2, 2])
-        cols[0].write(f"{h:02d}:00")
-        for m in (1, 2):
-            who = booked.get((h, m))
-            past = day == today() and h <= now().hour
-            if who == sid:
-                if cols[m].button("Yours · cancel", key=f"l{h}{m}"):
-                    run("DELETE FROM laundry WHERE day=? AND hour=? AND machine=?", (day.isoformat(), h, m)); st.rerun()
-            elif who or past:
-                cols[m].button("Booked" if who else "Closed", key=f"l{h}{m}", disabled=True)
-            elif cols[m].button("Free · book", key=f"l{h}{m}", type="primary"):
-                if upcoming >= 2:
-                    st.toast("Fair-use rule: at most 2 upcoming bookings.")
-                else:
-                    try:
-                        run("INSERT INTO laundry VALUES(?,?,?,?,?)", (day.isoformat(), h, m, sid, ts())); st.rerun()
-                    except sqlite3.IntegrityError:
-                        st.toast("Someone just booked this slot. Pick another.")
+    with st.container(border=True):
+        hdr = st.columns([1, 2, 2]); hdr[0].caption("Time"); hdr[1].caption("Machine 1"); hdr[2].caption("Machine 2")
+        for h in HOURS:
+            cols = st.columns([1, 2, 2]); cols[0].markdown(f"**{h:02d}:00**")
+            for m in (1, 2):
+                who = booked.get((h, m)); past = day == today() and h <= now().hour
+                if who == sid:
+                    if cols[m].button("Yours · cancel", key=f"l{h}{m}", width="stretch"):
+                        run("DELETE FROM laundry WHERE day=? AND hour=? AND machine=?", (day.isoformat(), h, m)); st.rerun()
+                elif who or past:
+                    cols[m].button("Booked" if who else "Closed", key=f"l{h}{m}", disabled=True, width="stretch")
+                elif cols[m].button("Free · book", key=f"l{h}{m}", type="primary", width="stretch"):
+                    if upcoming >= 2: st.toast("Fair-use rule: at most 2 upcoming bookings.")
+                    else:
+                        try:
+                            run("INSERT INTO laundry VALUES(?,?,?,?,?)", (day.isoformat(), h, m, sid, ts())); st.rerun()
+                        except sqlite3.IntegrityError:
+                            st.toast("Someone just booked this slot. Pick another.")
 
 
 def timeline(c):
@@ -333,102 +424,93 @@ def timeline(c):
 
 
 def student_placement(sid):
-    status = placement_status(sid)
-    mine = {a["company_id"]: a for a in q("SELECT * FROM applications WHERE student=?", (sid,))}
-    comps = q("SELECT * FROM companies")
-    comps.sort(key=lambda c: (days_to(c["deadline"]) < 0, c["deadline"]))
-    c1, c2, c3 = st.columns(3)
-    c1.metric("My placement status", status)
-    c2.metric("My applications", len(mine))
-    c3.metric("Companies open", sum(days_to(c["deadline"]) >= 0 for c in comps))
+    mine = {x["company_id"]: x for x in q("SELECT * FROM applications WHERE student=?", (sid,))}
+    comps = q("SELECT * FROM companies"); comps.sort(key=lambda c: (days_to(c["deadline"]) < 0, c["deadline"]))
+    kpis([("My placement status", placement_status(sid), "★", GREEN, True), ("My applications", len(mine), "✎", BLUE),
+          ("Companies open", sum(days_to(c["deadline"]) >= 0 for c in comps), "◎", AMBER)])
     for c in comps:
         with st.container(border=True):
             a, b = st.columns([3, 2])
-            a.markdown(f"**{c['name']}** · {c['role']} · ₹{c['ctc']:g} LPA · {c['loc']}")
-            a.caption(f"Eligibility: {c['elig']}")
+            closed = days_to(c["deadline"]) < 0
+            tag = stage_badge(mine[c["id"]]["stage"]) if c["id"] in mine else badge("Closed", "grey") if closed else badge(f"Closes {fmt(c['deadline'])}", "amber")
+            a.markdown(f"**{esc(c['name'])}** &nbsp; {tag}<div class='hint'>{esc(c['role'])} · ₹{c['ctc']:g} LPA · {esc(c['loc'])}</div>"
+                       f"<div class='hint'>Eligibility: {esc(c['elig'])}</div>", unsafe_allow_html=True)
             b.markdown(timeline(c))
-            if c["id"] in mine:
-                a.markdown(f"Stage: **{STAGE_LABEL[mine[c['id']]['stage']]}**")
-            elif days_to(c["deadline"]) < 0:
-                a.markdown("Applications **closed**")
-            elif a.button(f"Apply (closes {fmt(c['deadline'])})", key=f"ap{c['id']}", type="primary"):
+            if c["id"] not in mine and not closed and a.button("Apply", key=f"ap{c['id']}", type="primary"):
                 run("INSERT OR IGNORE INTO applications VALUES(?,?,'applied',?)", (c["id"], sid, ts())); st.rerun()
 
 
 def student_id(sid):
-    s = STUDENTS[sid]
-    masked = s["roll"][:-3] + "•" + s["roll"][-2:]
-    st.markdown(f"""<div class="idcard"><div class="ph">{initials(s['name'])}</div>
-      <div><small>Student identity card</small><h3 style="color:#fff;margin:2px 0">{s['name']}</h3>
-      <div>{s['prog']}</div><div>Roll {masked}</div><small>Valid till Apr 2027 · verify with the PGP office</small></div></div>""",
-                unsafe_allow_html=True)
-    st.write("")
-    show = st.toggle("Show my restricted details", key=f"own{sid}")
-    st.dataframe(pd.DataFrame([(label, s[k] if show else "Restricted") for k, label in PRIVATE], columns=["Field", "Value"]),
-                 hide_index=True, width="stretch")
-    st.markdown("**Who viewed my details**")
-    log = q("SELECT by_whom,purpose,at FROM id_access_log WHERE student=? ORDER BY id DESC", (sid,))
-    if log:
-        st.dataframe(pd.DataFrame(log).rename(columns={"by_whom": "Who", "purpose": "Purpose", "at": "When"}), hide_index=True, width="stretch")
-    else:
-        st.write("Nobody has opened your restricted details.")
+    s = STUDENTS[sid]; masked = s["roll"][:-3] + "•" + s["roll"][-2:]
+    a, b = st.columns([1, 1])
+    with a:
+        st.markdown(f"""<div class="idc"><div class="ph">{initials(s['name'])}</div><div><small>Student identity card</small>
+          <h3 style="color:#fff!important;margin:2px 0!important">{esc(s['name'])}</h3><div>{esc(s['prog'])}</div><div>Roll {masked}</div>
+          <small>Valid till Apr 2027 · verify with the PGP office</small></div></div>""", unsafe_allow_html=True)
+        show = st.toggle("Show my restricted details", key=f"own{sid}")
+        card("Restricted details", "Not printed on the card. Only you, and staff who record a purpose, can open them.",
+             table(["Field", "Value"], [[label, s[k] if show else badge("Restricted", "grey")] for k, label in PRIVATE]))
+    with b:
+        log = q("SELECT by_whom,purpose,at FROM id_access_log WHERE student=? ORDER BY id DESC", (sid,))
+        card("Who viewed my details", "Every access is logged with its purpose (DPDP transparency)",
+             table(["Who", "Purpose", "When"], [[l["by_whom"], l["purpose"], l["at"][:16].replace("T", " ")] for l in log])
+             if log else '<span class="hint">Nobody has opened your restricted details.</span>')
 
 
 def prof_today():
     classes = [c for c in TIMETABLE[today().weekday()] if c[4] == PROF]
-    st.metric("Your classes today", len(classes))
-    if classes:
-        st.dataframe(pd.DataFrame(classes, columns=["Start", "End", "Course", "Venue", "Faculty"]), hide_index=True, width="stretch")
+    kpis([("Your classes today", len(classes), "◷", BLUE),
+          ("Assignments posted", len(q("SELECT id FROM assignments WHERE prof=?", (PROF,))), "✎", ACC)])
+    card("Your classes", today().strftime("%A, %d %B"),
+         table(["Time", "Course", "Venue"], [[f"{c[0]}–{c[1]}", c[2], c[3]] for c in classes]) if classes else '<span class="hint">No classes today.</span>')
 
 
 def prof_assignments():
     with st.form("post", clear_on_submit=True):
         c1, c2 = st.columns(2)
-        course = c1.selectbox("Course", PROF_COURSES)
-        due = c2.date_input("Due date", today() + dt.timedelta(days=7))
-        title = st.text_input("Title")
-        descr = st.text_area("Instructions")
+        course = c1.selectbox("Course", PROF_COURSES); due = c2.date_input("Due date", today() + dt.timedelta(days=7))
+        title = st.text_input("Title"); descr = st.text_area("Instructions", height=80)
         if st.form_submit_button("Post to students", type="primary"):
             if title.strip():
-                run("INSERT INTO assignments(course,title,due,descr,prof,posted) VALUES(?,?,?,?,?,?)",
-                    (course, title.strip(), due.isoformat(), descr.strip(), PROF, ts()))
+                run("INSERT INTO assignments(course,title,due,descr,prof,posted) VALUES(?,?,?,?,?,?)", (course, title.strip(), due.isoformat(), descr.strip(), PROF, ts()))
                 st.success("Posted. Students see it now.")
             else:
                 st.error("Add a title.")
-    for a in q("SELECT * FROM assignments WHERE prof=? ORDER BY id DESC", (PROF,)):
-        subs = q("SELECT * FROM submissions WHERE assignment_id=?", (a["id"],))
+    for x in q("SELECT * FROM assignments WHERE prof=? ORDER BY id DESC", (PROF,)):
+        subs = q("SELECT * FROM submissions WHERE assignment_id=?", (x["id"],))
         with st.container(border=True):
-            st.markdown(f"**{a['title']}** · {a['course']} · due {fmt(a['due'])} · {len(subs)}/{len(STUDENTS)} submitted")
-            st.progress(len(subs) / len(STUDENTS))
+            st.markdown(f"**{esc(x['title'])}** &nbsp; {badge(f'{len(subs)}/{len(STUDENTS)} submitted', 'blue')}"
+                        f"<div class='hint'>{esc(x['course'])} · due {fmt(x['due'])}</div>", unsafe_allow_html=True)
+            st.markdown(bars([("Submitted", len(subs), ACC)], maxv=len(STUDENTS), fmt=lambda v: f"{v / len(STUDENTS) * 100:.0f}%"), unsafe_allow_html=True)
             for s in subs:
-                st.write(f"**{STUDENTS[s['student']]['name']}:** {s['content']}")
-                cm = st.text_input("Comment", value=s["comment"], key=f"cm{a['id']}{s['student']}")
-                if st.button("Save comment", key=f"cs{a['id']}{s['student']}"):
-                    run("UPDATE submissions SET comment=? WHERE assignment_id=? AND student=?", (cm, a["id"], s["student"]))
-                    st.toast("Comment saved.")
+                st.markdown(f"**{STUDENTS[s['student']]['name']}:** {esc(s['content'])}")
+                c1, c2 = st.columns([4, 1])
+                cm = c1.text_input("Comment", value=s["comment"], key=f"cm{x['id']}{s['student']}", label_visibility="collapsed", placeholder="Feedback for the student")
+                if c2.button("Save", key=f"cs{x['id']}{s['student']}", width="stretch"):
+                    run("UPDATE submissions SET comment=? WHERE assignment_id=? AND student=?", (cm, x["id"], s["student"])); st.toast("Comment saved.")
 
 
 def office_leave():
     pend = q("SELECT * FROM leaves WHERE status='pending' ORDER BY id")
-    st.markdown(f"**Pending leave ({len(pend)})**")
+    kpis([("Pending requests", len(pend), "!", AMBER, True), ("Decided", q("SELECT COUNT(*) c FROM leaves WHERE status!='pending'")[0]["c"], "✓", GREEN)])
     for l in pend:
         with st.container(border=True):
-            st.markdown(f"**{STUDENTS[l['student']]['name']}** · {l['type']} · {fmt(l['from_d'])} – {fmt(l['to_d'])}")
-            st.caption(l["reason"])
+            st.markdown(f"**{STUDENTS[l['student']]['name']}** &nbsp; {badge(l['type'], 'amber')}"
+                        f"<div class='hint'>{fmt(l['from_d'])} – {fmt(l['to_d'])}</div>", unsafe_allow_html=True)
+            st.markdown(f"> {esc(l['reason'])}")
             rm = st.text_input("Remark (visible to the student)", key=f"rm{l['id']}")
             c1, c2, _ = st.columns([1, 1, 4])
             for col, label, status in ((c1, "Approve", "approved"), (c2, "Reject", "rejected")):
-                if col.button(label, key=f"{status}{l['id']}", type="primary" if status == "approved" else "secondary"):
+                if col.button(label, key=f"{status}{l['id']}", type="primary" if status == "approved" else "secondary", width="stretch"):
                     run("UPDATE leaves SET status=?, remark=?, decided=? WHERE id=?", (status, rm, ts(), l["id"])); st.rerun()
-    done = q("SELECT student,from_d,to_d,type,status,remark FROM leaves WHERE status!='pending' ORDER BY decided DESC")
-    st.markdown("**Decided**")
-    if done:
-        df = pd.DataFrame(done); df["student"] = df["student"].map(lambda k: STUDENTS[k]["name"])
-        st.dataframe(df, hide_index=True, width="stretch")
+    done = q("SELECT * FROM leaves WHERE status!='pending' ORDER BY decided DESC")
+    card("Decided", "Most recent first", table(["Student", "Dates", "Type", "Status", "Remark"],
+         [[STUDENTS[l["student"]]["name"], f"{fmt(l['from_d'])} – {fmt(l['to_d'])}", l["type"], status_badge(l["status"]), l["remark"] or "–"] for l in done])
+         if done else '<span class="hint">Nothing decided yet.</span>')
 
 
 def office_placements():
-    with st.expander("Add a company", expanded=False):
+    with st.expander("Add a company"):
         with st.form("co", clear_on_submit=True):
             c1, c2, c3 = st.columns(3)
             name = c1.text_input("Company"); role = c2.text_input("Role"); ctc = c3.number_input("CTC (₹ lakh per year)", 0.0, 100.0, 12.0, 0.5)
@@ -447,46 +529,45 @@ def office_placements():
     for c in q("SELECT * FROM companies ORDER BY id DESC"):
         apps = q("SELECT * FROM applications WHERE company_id=?", (c["id"],))
         with st.container(border=True):
-            st.markdown(f"**{c['name']}** · {c['role']} · ₹{c['ctc']:g} LPA · closes {fmt(c['deadline'])} · {len(apps)} applied")
-            for a in apps:
+            st.markdown(f"**{esc(c['name'])}** &nbsp; {badge(f'{len(apps)} applied', 'blue')}"
+                        f"<div class='hint'>{esc(c['role'])} · ₹{c['ctc']:g} LPA · closes {fmt(c['deadline'])}</div>", unsafe_allow_html=True)
+            for x in apps:
                 c1, c2 = st.columns([2, 2])
-                c1.write(STUDENTS[a["student"]]["name"])
-                new = c2.selectbox("Stage", STAGES, index=STAGES.index(a["stage"]), format_func=STAGE_LABEL.get,
-                                   key=f"st{c['id']}{a['student']}", label_visibility="collapsed")
-                if new != a["stage"]:
-                    run("UPDATE applications SET stage=? WHERE company_id=? AND student=?", (new, c["id"], a["student"])); st.rerun()
+                c1.markdown(f"{STUDENTS[x['student']]['name']} &nbsp; {stage_badge(x['stage'])}", unsafe_allow_html=True)
+                new = c2.selectbox("Stage", STAGES, index=STAGES.index(x["stage"]), format_func=STAGE_LABEL.get,
+                                   key=f"st{c['id']}{x['student']}", label_visibility="collapsed")
+                if new != x["stage"]:
+                    run("UPDATE applications SET stage=? WHERE company_id=? AND student=?", (new, c["id"], x["student"])); st.rerun()
 
 
 def office_id_check():
-    st.caption("Restricted details open only with a purpose, are shown for 60 seconds, and every access is logged and shown to the student.")
-    c1, c2 = st.columns(2)
-    sid = c1.selectbox("Student", list(STUDENTS), format_func=lambda k: STUDENTS[k]["name"])
-    purpose = c2.selectbox("Purpose", ["", "Medical emergency", "Hostel or security check", "Exam hall verification", "Placement document check"],
-                           format_func=lambda p: p or "Choose a purpose")
-    if st.button("Reveal for 60 seconds", type="primary"):
-        if not purpose:
-            st.error("Choose a purpose first. Access without a purpose is not allowed.")
-        else:
-            run("INSERT INTO id_access_log(student,purpose,by_whom,at) VALUES(?,?,'PGP Office',?)", (sid, purpose, ts()))
-            st.session_state["reveal"] = (sid, now() + dt.timedelta(seconds=60))
-    rv = st.session_state.get("reveal")
-    if rv and now() < rv[1]:
-        s = STUDENTS[rv[0]]
-        st.warning(f"Showing restricted details for {s['name']} until {rv[1].strftime('%H:%M:%S')}. This access has been logged.")
-        st.dataframe(pd.DataFrame([(label, s[k]) for k, label in PRIVATE], columns=["Field", "Value"]), hide_index=True, width="stretch")
-    st.markdown("**Access log**")
-    log = q("SELECT student,purpose,by_whom,at FROM id_access_log ORDER BY id DESC LIMIT 20")
-    if log:
-        df = pd.DataFrame(log); df["student"] = df["student"].map(lambda k: STUDENTS[k]["name"])
-        st.dataframe(df, hide_index=True, width="stretch")
+    st.markdown("<span class='hint'>Restricted details open only with a purpose, show for 60 seconds, and every access is logged and shown to the student.</span>", unsafe_allow_html=True)
+    with st.container(border=True):
+        c1, c2 = st.columns(2)
+        sid = c1.selectbox("Student", list(STUDENTS), format_func=lambda k: STUDENTS[k]["name"])
+        purpose = c2.selectbox("Purpose", ["", "Medical emergency", "Hostel or security check", "Exam hall verification", "Placement document check"],
+                               format_func=lambda p: p or "Choose a purpose")
+        if st.button("Reveal for 60 seconds", type="primary"):
+            if not purpose: st.error("Choose a purpose first. Access without a purpose is not allowed.")
+            else:
+                run("INSERT INTO id_access_log(student,purpose,by_whom,at) VALUES(?,?,'PGP Office',?)", (sid, purpose, ts()))
+                st.session_state["reveal"] = (sid, now() + dt.timedelta(seconds=60))
+        rv = st.session_state.get("reveal")
+        if rv and now() < rv[1]:
+            s = STUDENTS[rv[0]]
+            st.warning(f"Showing restricted details for {s['name']} until {rv[1].strftime('%H:%M:%S')}. This access has been logged.")
+            st.markdown(table(["Field", "Value"], [[label, s[k]] for k, label in PRIVATE]), unsafe_allow_html=True)
+    log = q("SELECT * FROM id_access_log ORDER BY id DESC LIMIT 20")
+    card("Access log", "Who opened whose details, why and when",
+         table(["Student", "Purpose", "By", "When"], [[STUDENTS[l["student"]]["name"], l["purpose"], l["by_whom"], l["at"][:16].replace("T", " ")] for l in log]))
 
 
 def page_app():
-    st.title("Live app")
-    st.caption("Sample people, classes, menus and companies. In production, institute single sign-on would decide your role; here you pick it.")
-    role = st.radio("Sign in as", ["Student", "Professor", "PGP Office"], horizontal=True)
+    header("Live app", "Shared database · sample data")
+    st.markdown("<span class='hint'>In production, institute single sign-on decides your role. Here you pick it.</span>", unsafe_allow_html=True)
+    role = pick("Sign in as", ["Student", "Professor", "PGP Office"], "role")
     if role == "Student":
-        sid = st.selectbox("Student", list(STUDENTS), format_func=lambda k: f"{STUDENTS[k]['name']} · {STUDENTS[k]['prog']}")
+        sid = pick("Student", list(STUDENTS), "stu", fmt=lambda k: STUDENTS[k]["name"])
         tabs = st.tabs(["Today", "Assignments", "Placement", "Leave", "Laundry", "ID card"])
         with tabs[0]: student_today(sid)
         with tabs[1]: student_assignments(sid)
@@ -495,7 +576,7 @@ def page_app():
         with tabs[4]: student_laundry(sid)
         with tabs[5]: student_id(sid)
     elif role == "Professor":
-        st.markdown(f"Signed in as **{PROF}**")
+        st.markdown(f"<span class='hint'>Signed in as <b>{PROF}</b></span>", unsafe_allow_html=True)
         tabs = st.tabs(["Today", "Assignments"])
         with tabs[0]: prof_today()
         with tabs[1]: prof_assignments()
@@ -504,30 +585,26 @@ def page_app():
         with tabs[0]: office_leave()
         with tabs[1]: office_placements()
         with tabs[2]: office_id_check()
-    if st.button("Refresh to see others' changes"):
-        st.rerun()
-
-
-# ----------------------------------------------------------------- architecture
+    st.button("Refresh to see others' changes", icon=":material/refresh:")
 USE_CASE = """
-digraph G { rankdir=LR; node [fontname="Helvetica", fontsize=11];
-  Student [shape=box, style="rounded,filled", fillcolor="#0b1f4b", fontcolor=white];
-  Professor [shape=box, style="rounded,filled", fillcolor="#0b1f4b", fontcolor=white];
-  Office [label="PGP Office", shape=box, style="rounded,filled", fillcolor="#0b1f4b", fontcolor=white];
-  subgraph cluster_s { label="CampusOne system"; style=dashed; node [shape=ellipse, style=filled, fillcolor="#EEEDFE"];
+digraph G { rankdir=LR; nodesep=0.25; ranksep=0.9; node [fontname="Helvetica", fontsize=13];
+  Student [shape=box, style="rounded,filled", fillcolor="#0b1f4b", fontcolor=white, width=1.3, height=0.6];
+  Professor [shape=box, style="rounded,filled", fillcolor="#0b1f4b", fontcolor=white, width=1.3, height=0.6];
+  Office [label="PGP Office", shape=box, style="rounded,filled", fillcolor="#0b1f4b", fontcolor=white, width=1.3, height=0.6];
+  subgraph cluster_s { label="CampusOne system"; style="dashed,rounded"; margin=18;
+    node [shape=ellipse, style=filled, fillcolor="#EEEDFE", fontcolor="#26215C", width=2.6];
     a1[label="View timetable and venue"]; a2[label="View mess menu"]; a3[label="Submit assignment"]; a4[label="Apply for leave"];
     a5[label="Book laundry slot"]; a6[label="View ID card and access log"]; a7[label="Apply to company"]; a8[label="Track placement stage"];
-    node [fillcolor="#E1F5EE"];
+    node [fillcolor="#E1F5EE", fontcolor="#04342C"];
     b1[label="Post assignment"]; b2[label="Review and comment"];
     c1[label="Approve or reject leave"]; c2[label="Post company and dates"]; c3[label="Update applicant stage"];
     c4[label="Reveal ID with purpose"]; c5[label="View KPI dashboard"];
-    sso[label="Sign in via SSO", fillcolor="#FAEEDA"]; logx[label="Log access", fillcolor="#FAEEDA"];
   }
   Student -> {a1 a2 a3 a4 a5 a6 a7 a8} [arrowhead=none];
-  {b1 b2} -> Professor [dir=back, arrowtail=none];
-  {c1 c2 c3 c4 c5} -> Office [dir=back, arrowtail=none];
-  c4 -> logx [style=dashed, label="«include»", fontsize=9];
-  a3 -> sso [style=dashed, label="«include»", fontsize=9];
+  a1 -> b1 [style=invis]; a2 -> b2 [style=invis]; a3 -> c1 [style=invis]; a4 -> c2 [style=invis];
+  a5 -> c3 [style=invis]; a6 -> c4 [style=invis]; a7 -> c5 [style=invis];
+  {b1 b2} -> Professor [arrowhead=none];
+  {c1 c2 c3 c4 c5} -> Office [arrowhead=none];
 }"""
 
 ER = """
@@ -556,7 +633,7 @@ DATA_FLOW = """
 digraph D { rankdir=LR; node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#f4f6fb"];
   erp[label="Institute ERP\\nmaster records"]; users[label="Students, faculty, office\\ndaily inputs"];
   rec[label="Recruiters\\njobs, schedules"]; sso[label="SSO\\nidentity, role"];
-  subgraph cluster_c { label="CampusOne"; style="rounded,filled"; fillcolor="#EEEDFE";
+  subgraph cluster_c { label="CampusOne"; fontcolor="#3C3489"; style="rounded,filled"; fillcolor="#EEEDFE";
     acc[label="Access check\\nrole + purpose", fillcolor="#E1F5EE"]; svc[label="Module services", fillcolor="#E1F5EE"];
     dbn[label="Database\\n+ audit log", fillcolor="#E1F5EE"]; acc -> svc -> dbn; }
   {erp users rec sso} -> acc;
@@ -577,117 +654,124 @@ digraph T { node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,f
 }"""
 
 
+
+def themed(dot):
+    ink, mut = ("#e8ecf5", "#9aa3b8") if DARK else ("#0b1f4b", "#5a6b8c")
+    i = dot.index("{") + 1
+    return dot[:i] + f' bgcolor="transparent"; size="11,7"; fontcolor="{ink}"; edge [color="{mut}", fontcolor="{mut}"]; ' + dot[i:]
+
+
 def page_architecture():
-    st.title("Architecture")
-    st.markdown("CampusOne replaces siloed channels with **one shared core** (enterprise architecture's *desired result*). "
-                "Layers: user interface → module services (microservice-style: timetable, assignments, leave, laundry, placements, ID) "
-                "→ database with audit log → cloud hosting, connected to institute systems through APIs.")
+    header("Architecture", "Use case · ER · data flow · decision tree")
+    card("One shared core", "Enterprise architecture's 'desired result'",
+         '<p style="margin:0">Layers: user interface → module services (microservice-style: timetable, assignments, leave, laundry, '
+         'placements, ID) → database with audit log → cloud hosting, connected to institute systems (ERP, single sign-on) through APIs.</p>')
     t = st.tabs(["Use case", "ER diagram", "Data flow", "Decision tree"])
-    with t[0]: st.graphviz_chart(USE_CASE, width="stretch")
-    with t[1]: st.graphviz_chart(ER, width="stretch")
-    with t[2]: st.graphviz_chart(DATA_FLOW, width="stretch")
+    with t[0]:
+        st.graphviz_chart(themed(USE_CASE), width="stretch")
+        st.caption("Every use case includes sign-in via institute SSO. Reveal ID with purpose includes Log access, which the student sees as \"Who viewed my details\".")
+    with t[1]: st.graphviz_chart(themed(ER), width="content")
+    with t[2]: st.graphviz_chart(themed(DATA_FLOW), width="content")
     with t[3]:
-        st.graphviz_chart(DECISION, width="stretch")
-        st.caption("The prototype enforces everything from 'Restricted data?' down. SSO and role checks are simulated by the role picker.")
+        st.graphviz_chart(themed(DECISION), width="content")
+        st.caption("The prototype enforces everything from 'Restricted data?' down. Single sign-on and role checks are simulated by the role picker.")
 
 
-# ----------------------------------------------------------------- KPIs and ROI
 def page_kpis():
-    st.title("KPIs and ROI")
-    leaves = q("SELECT * FROM leaves")
-    decided = [l for l in leaves if l["decided"]]
+    header("KPIs and ROI", "Live from the prototype")
+    leaves = q("SELECT * FROM leaves"); decided = [l for l in leaves if l["decided"]]
     hrs = [(dt.datetime.fromisoformat(l["decided"]) - dt.datetime.fromisoformat(l["applied"])).total_seconds() / 3600 for l in decided]
     assigns = q("SELECT * FROM assignments"); subs = q("SELECT * FROM submissions")
     week = [(today() + dt.timedelta(days=i)).isoformat() for i in range(7)]
-    laundry = q(f"SELECT day, COUNT(*) n FROM laundry WHERE day IN ({','.join('?'*7)}) GROUP BY day", week)
+    lcount = {r["day"]: r["n"] for r in q(f"SELECT day, COUNT(*) n FROM laundry WHERE day IN ({','.join('?' * 7)}) GROUP BY day", week)}
     placed = sum(placement_status(s) == "Placed" for s in STUDENTS)
+    kpis([("Pending leave", sum(l["status"] == "pending" for l in leaves), "!", AMBER),
+          ("Avg leave decision", f"{sum(hrs) / len(hrs):.0f} h" if hrs else "–", "⧗", BLUE, True),
+          ("Submission rate", f"{len(subs) / (len(assigns) * len(STUDENTS)) * 100:.0f}%" if assigns else "0%", "✎", ACC),
+          ("Students placed", f"{placed / len(STUDENTS) * 100:.0f}%", "★", GREEN, True)])
+    a, b = st.columns(2)
+    apps = q("SELECT stage FROM applications")
+    funnel = [(STAGE_LABEL[s], sum(1 for x in apps if x["stage"] != "rejected" and STAGES.index(x["stage"]) >= i), c)
+              for i, (s, c) in enumerate(zip(STAGES[:4], [BLUE, "#8b5cf6", AMBER, GREEN]))]
+    with a: card("Placement funnel", "Applications reaching each stage", bars(funnel))
+    with b: card("Laundry bookings", "Next 7 days", bars([(dt.date.fromisoformat(d).strftime("%a %d"), lcount.get(d, 0), ACC) for d in week], maxv=max(list(lcount.values()) + [2])))
+    card("Submission rate by assignment", "Share of students who submitted",
+         bars([(x["title"][:22], sum(s["assignment_id"] == x["id"] for s in subs) / len(STUDENTS) * 100, BLUE) for x in assigns], maxv=100, fmt=lambda v: f"{v:.0f}%"))
 
-    c = st.columns(4)
-    c[0].metric("Pending leave requests", sum(l["status"] == "pending" for l in leaves))
-    c[1].metric("Avg leave decision time", f"{sum(hrs)/len(hrs):.0f} h" if hrs else "–", help="Paper process: about 2 days")
-    c[2].metric("Assignment submission rate", f"{(len(subs)/(len(assigns)*len(STUDENTS))*100 if assigns else 0):.0f}%")
-    c[3].metric("Students placed", f"{placed/len(STUDENTS)*100:.0f}%")
-    st.caption("Live numbers from the prototype's sample data. They change as you use the Live app.")
+    st.markdown("### ROI estimate")
+    st.markdown("<span class='hint'>Adjust the assumptions. Defaults are illustrative estimates for a 600-student programme, not measured data.</span>", unsafe_allow_html=True)
+    with st.container(border=True):
+        c1, c2, c3 = st.columns(3)
+        students = c1.number_input("Students", 100, 2000, 600, 50)
+        leaves_m = c2.number_input("Leave requests per month", 0, 2000, 150, 10)
+        min_leave = c3.number_input("Minutes saved per leave request", 0, 240, 45, 5)
+        queries = c1.number_input("Schedule/venue queries per student per month", 0, 60, 6, 1)
+        min_q = c2.number_input("Minutes saved per query", 0, 30, 3, 1)
+        cost_hr = c3.number_input("Value of an hour (₹)", 0, 5000, 400, 50)
+        build = c1.number_input("Build cost (₹ lakh, one time)", 0.0, 100.0, 8.0, 0.5)
+        run_cost = c2.number_input("Running cost (₹ lakh per year)", 0.0, 50.0, 3.0, 0.5)
+    hours = 12 * (leaves_m * min_leave + students * queries * min_q) / 60
+    benefit = hours * cost_hr / 1e5; net = benefit - run_cost
+    kpis([("Hours saved per year", f"{hours:,.0f}", "⧗", BLUE), ("Annual benefit", f"₹{benefit:.1f} lakh", "₹", GREEN, True),
+          ("Net of running cost", f"₹{net:.1f} lakh", "＋", ACC), ("Payback", f"{build / net * 12:.1f} months" if net > 0 else "Not recovered", "↻", AMBER)])
 
+
+def page_governance():
+    header("Governance", "Privacy · security · roles")
+    yes, no = badge("Yes", "green"), badge("No", "grey")
+    card("Who can do what", "Role-based access control", table(["Action", "Student", "Professor", "PGP Office"], [
+        ["View timetable, menu", yes, yes, yes],
+        ["Submit assignment", badge("Own only", "blue"), no, no],
+        ["Post assignment, comment", no, badge("Own courses", "blue"), no],
+        ["See leave reason", badge("Own only", "blue"), no, yes],
+        ["Approve leave", no, no, yes],
+        ["Apply to company", yes, no, no],
+        ["Update placement stage", no, no, yes],
+        ["Open restricted ID details", badge("Own only", "blue"), no, badge("Purpose, 60 s, logged", "amber")]]))
     a, b = st.columns(2)
     with a:
-        st.markdown("**Placement funnel**")
-        apps = q("SELECT stage FROM applications")
-        funnel = pd.DataFrame({"Stage": [STAGE_LABEL[s] for s in STAGES[:4]],
-                               "Applications": [sum(1 for x in apps if STAGES.index(x["stage"]) >= i and x["stage"] != "rejected") for i in range(4)]})
-        st.bar_chart(funnel, x="Stage", y="Applications", sort=False)
+        card("DPDP Act 2023 mapping", "How CampusOne applies each principle", table(["Principle", "In CampusOne"], [
+            ["Data fiduciary", "The institute decides why and how data is processed and stays accountable"],
+            ["Purpose limitation", "Restricted ID details open only with a recorded purpose"],
+            ["Data minimisation", "ID card shows name, programme and a masked roll number only"],
+            ["Transparency", "Students see every access to their data"],
+            ["Retention", "Laundry bookings expire; leave records deleted after 1 year"],
+            ["Breach readiness", "72-hour notification plan; access logs support investigation"],
+            ["Processors", "Cloud host bound by a data processing agreement"]]))
     with b:
-        st.markdown("**Laundry bookings, next 7 days**")
-        cnt = {r["day"]: r["n"] for r in laundry}
-        st.bar_chart(pd.DataFrame({"Day": [dt.date.fromisoformat(d).strftime("%a %d") for d in week], "Bookings": [cnt.get(d, 0) for d in week]}),
-                     x="Day", y="Bookings", sort=False)
-
-    st.subheader("ROI estimate")
-    st.caption("Adjust the assumptions. Defaults are illustrative estimates for a 600-student programme, not measured data.")
-    c1, c2, c3 = st.columns(3)
-    students = c1.number_input("Students", 100, 2000, 600, 50)
-    leaves_m = c2.number_input("Leave requests per month", 0, 2000, 150, 10)
-    min_saved_leave = c3.number_input("Minutes saved per leave request (student + staff)", 0, 240, 45, 5)
-    queries = c1.number_input("Schedule/venue queries per student per month", 0, 60, 6, 1)
-    min_saved_q = c2.number_input("Minutes saved per query", 0, 30, 3, 1)
-    cost_hr = c3.number_input("Value of an hour (₹)", 0, 5000, 400, 50)
-    build = c1.number_input("Build cost (₹ lakh, one time)", 0.0, 100.0, 8.0, 0.5)
-    run_cost = c2.number_input("Running cost (₹ lakh per year: cloud, support)", 0.0, 50.0, 3.0, 0.5)
-    hours_year = 12 * (leaves_m * min_saved_leave + students * queries * min_saved_q) / 60
-    benefit = hours_year * cost_hr / 1e5
-    net = benefit - run_cost
-    r = st.columns(3)
-    r[0].metric("Hours saved per year", f"{hours_year:,.0f}")
-    r[1].metric("Annual benefit", f"₹{benefit:.1f} lakh")
-    r[2].metric("Payback", f"{build/net*12:.1f} months" if net > 0 else "Not recovered")
-
-
-# ----------------------------------------------------------------- governance
-def page_governance():
-    st.title("Governance, privacy and security")
-    st.subheader("Who can do what (role-based access)")
-    st.dataframe(pd.DataFrame([
-        ("View timetable, menu", "Yes", "Yes", "Yes"),
-        ("Submit assignment", "Own only", "No", "No"),
-        ("Post assignment, comment", "No", "Own courses", "No"),
-        ("See leave reason", "Own only", "No", "Yes"),
-        ("Approve leave", "No", "No", "Yes"),
-        ("Apply to company", "Yes", "No", "No"),
-        ("Update placement stage", "No", "No", "Yes"),
-        ("Open restricted ID details", "Own only", "No", "With purpose, 60 s, logged")],
-        columns=["Action", "Student", "Professor", "PGP Office"]), hide_index=True, width="stretch")
-    st.subheader("DPDP Act 2023 mapping")
-    st.dataframe(pd.DataFrame([
-        ("Data fiduciary", "The institute decides why and how student data is processed and stays accountable"),
-        ("Purpose limitation", "Restricted ID details open only with a recorded purpose"),
-        ("Data minimisation", "ID card shows only name, programme and masked roll number"),
-        ("Transparency", "Students see every access to their data ('Who viewed my details')"),
-        ("Retention and erasure", "Laundry bookings auto-expire; leave records deleted after 1 year"),
-        ("Breach readiness", "72-hour notification plan; access logs support investigation"),
-        ("Vendors (processors)", "Cloud host bound by a data processing agreement")],
-        columns=["Principle", "How CampusOne applies it"]), hide_index=True, width="stretch")
-    st.subheader("Security (CIA triad)")
-    st.markdown("- **Confidentiality:** role-based access, masked ID, purpose-bound access.\n"
-                "- **Integrity:** one record per slot or application (no double booking), audit log of decisions.\n"
-                "- **Availability:** cloud hosting, backups, the paper process kept as a fallback (business continuity).")
-    st.subheader("Prototype → production")
-    st.markdown("- Role picker → **institute single sign-on** with server-side access rules.\n"
-                "- Sample data → **ERP integration** for students, courses and timetable.\n"
-                "- SQLite file → **managed cloud database** with backups and encryption.\n"
-                "- Add notifications (email, app), mobile app wrapper, and accessibility testing.")
-    st.subheader("Alternatives considered")
-    st.dataframe(pd.DataFrame([
-        ("Extend existing tools (Classroom, Forms, WhatsApp)", "Free, familiar", "Still siloed; no shared data, no access control or KPIs"),
-        ("Buy a campus ERP module", "Proven, supported", "Costly, slow to customise, poor student experience"),
-        ("Build CampusOne (chosen)", "Fits our workflows, one shared core, privacy by design", "Needs maintenance and adoption effort")],
-        columns=["Option", "Pros", "Cons"]), hide_index=True, width="stretch")
+        card("Security: CIA triad", "Confidentiality, integrity, availability", table(["", "Control"], [
+            [badge("Confidentiality", "blue"), "Role-based access, masked ID, purpose-bound access"],
+            [badge("Integrity", "amber"), "One record per slot or application; audit log of decisions"],
+            [badge("Availability", "green"), "Cloud hosting, backups, paper process kept as fallback"]]))
+        card("Prototype → production", "What changes for a real rollout", table(["Prototype", "Production"], [
+            ["Role picker", "Institute single sign-on, server-side access rules"],
+            ["Sample data", "ERP integration for students, courses, timetable"],
+            ["SQLite file", "Managed cloud database with backups and encryption"],
+            ["Web app", "Notifications, mobile wrapper, accessibility testing"]]))
+    card("Alternatives considered", "Why we chose to build", table(["Option", "Pros", "Cons"], [
+        ["Extend existing tools (Classroom, Forms, WhatsApp)", "Free, familiar", "Still siloed; no shared data, access control or KPIs"],
+        ["Buy a campus ERP module", "Proven, supported", "Costly, slow to customise, weak student experience"],
+        [badge("Build CampusOne (chosen)", "green"), "Fits our workflows, one shared core, privacy by design", "Needs maintenance and an adoption plan"]]))
 
 
 # ================================================================= navigation
-PAGES = {"Project and team": page_project, "Problem and journey": page_problem, "Live app": page_app,
-         "Architecture": page_architecture, "KPIs and ROI": page_kpis, "Governance": page_governance}
+PAGES = [("team", "Project and team", ":material/info:", page_project),
+         ("problem", "Problem and journey", ":material/route:", page_problem),
+         ("app", "Live app", ":material/smartphone:", page_app),
+         ("arch", "Architecture", ":material/account_tree:", page_architecture),
+         ("kpi", "KPIs and ROI", ":material/monitoring:", page_kpis),
+         ("gov", "Governance", ":material/shield:", page_governance)]
+keys = [p[0] for p in PAGES]
+if "page" not in st.session_state:
+    st.session_state.page = st.query_params.get("tab", "team") if st.query_params.get("tab", "team") in keys else "team"
+
 with st.sidebar:
-    st.markdown("## CampusOne")
-    choice = st.radio("Go to", list(PAGES), label_visibility="collapsed")
-    st.caption("DTET group project · Group 8 · IIM Bodh Gaya")
-PAGES[choice]()
+    st.markdown('<div class="brand"><div class="lg"></div><div><b>CampusOne</b><small>DTET group project · Group 8</small></div></div>', unsafe_allow_html=True)
+    for k, label, icon, _ in PAGES:
+        if st.button(label, icon=icon, key=f"nav_{k}", type="primary" if st.session_state.page == k else "tertiary", width="stretch"):
+            st.session_state.page = k; st.query_params["tab"] = k; st.rerun()
+    st.write("")
+    st.segmented_control("Theme", ["Black glass", "White"], key="theme", label_visibility="collapsed")
+    st.markdown(f"<div class='hint' style='margin-top:10px'>IIM Bodh Gaya · Term V<br>Data: sample, resets on restart</div>", unsafe_allow_html=True)
+
+dict((p[0], p[3]) for p in PAGES)[st.session_state.page]()

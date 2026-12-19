@@ -9,6 +9,6 @@ One app for campus life: a Streamlit prototype for the DTET group project (Group
 - **KPIs and ROI**: live KPIs and an adjustable ROI estimate
 - **Governance**: role-based access, DPDP Act mapping, CIA triad, prototype-to-production gaps
 
-All people, classes, menus and companies inside the live app are sample data.
+All people, classes, menus, companies and records inside the live app are simulated (fictional) data, generated with a fixed random seed.
 
 Run locally: `pip install -r requirements.txt` then `streamlit run app.py`

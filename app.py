@@ -213,6 +213,8 @@ V = dict(bg="#05060a", panel="rgba(255,255,255,0.045)", panel2="rgba(255,255,255
          ink="#f3f5fa", mut="#9aa3b8", soft="rgba(255,255,255,0.06)", side="#0b0c12", input="#11131b") if DARK else \
     dict(bg="#f5f6fa", panel="#ffffff", panel2="#f0f2f8", line="#e2e6ef", ink="#0b1f4b", mut="#5a6b8c",
          soft="#eef1f7", side="#ffffff", input="#f3f5fa")
+APP_URL = "https://campusone-group8.streamlit.app"
+QR_SVG = "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTgiIGhlaWdodD0iMTk4IiBjbGFzcz0ic2Vnbm8iPjxnIHRyYW5zZm9ybT0ic2NhbGUoNikiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0wIDBoMzN2MzNoLTMzeiIvPjxwYXRoIGNsYXNzPSJxcmxpbmUiIHN0cm9rZT0iIzBiMWY0YiIgZD0iTTIgMi41aDdtMyAwaDFtNCAwaDFtMyAwaDFtMiAwaDdtLTI5IDFoMW01IDBoMW0xIDBoM20yIDBoMW0xIDBoM20xIDBoMm0xIDBoMW01IDBoMW0tMjkgMWgxbTEgMGgzbTEgMGgxbTQgMGgxbTIgMGgxbTEgMGgxbTEgMGgxbTMgMGgxbTEgMGgzbTEgMGgxbS0yOSAxaDFtMSAwaDNtMSAwaDFtMiAwaDFtMiAwaDFtMSAwaDJtMyAwaDJtMSAwaDFtMSAwaDNtMSAwaDFtLTI5IDFoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0yIDBoMW0xIDBoMW0xIDBoMW0yIDBoMW0xIDBoM20xIDBoMW0tMjkgMWgxbTUgMGgxbTIgMGg1bTEgMGgxbTEgMGgxbTEgMGgybTEgMGgxbTUgMGgxbS0yOSAxaDdtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDdtLTIwIDFoNW0yIDBoMm0yIDBoMW0tMjEgMWgxbTEgMGgxbTEgMGgxbTEgMGgxbTIgMGg0bTEgMGg3bTMgMGgxbTIgMGgxbS0yOCAxaDJtMSAwaDNtMSAwaDFtMiAwaDFtMiAwaDFtNiAwaDFtMSAwaDFtMiAwaDFtMiAwaDFtLTI5IDFoMm0xIDBoMm0xIDBoMm0xIDBoNG0xIDBoMW0xIDBoMm0yIDBoM20xIDBoMW0xIDBoM20tMjYgMWgybTIgMGgxbTIgMGgybTEgMGgxbTEgMGgzbTUgMGgxbTMgMGgxbS0yOCAxaDFtMSAwaDFtMyAwaDFtMSAwaDFtMSAwaDFtMyAwaDFtMiAwaDFtMyAwaDNtMSAwaDFtMSAwaDJtLTI4IDFoMm0yIDBoMW0xIDBoMm0yIDBoMm0zIDBoM20xIDBoMW0xIDBoMW0yIDBoMW0yIDBoMW0tMjggMWgybTEgMGgzbTMgMGgybTEgMGgxbTMgMGgybTMgMGg0bTEgMGgybS0yOSAxaDNtMSAwaDFtNCAwaDJtNCAwaDFtMSAwaDJtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDFtLTI0IDFoM20yIDBoNG0yIDBoM20yIDBoM20yIDBoMW0xIDBoMm0tMjggMWg0bTIgMGgybTEgMGgxbTIgMGgxbTIgMGgzbTEgMGgzbTIgMGgybTEgMGgxbS0yOSAxaDFtMSAwaDJtMiAwaDRtMSAwaDJtMSAwaDFtMSAwaDFtNCAwaDFtMSAwaDJtMiAwaDJtLTI4IDFoMW0yIDBoMW02IDBoN20xIDBoMm0xIDBoMm0xIDBoMW0xIDBoMW0tMjggMWgxbTEgMGgybTEgMGgzbTEgMGgxbTEgMGgxbTIgMGg0bTEgMGg2bS0xNyAxaDRtMiAwaDFtMSAwaDVtMyAwaDFtMSAwaDNtLTI5IDFoN20yIDBoMW0zIDBoMW0zIDBoNG0xIDBoMW0xIDBoMm0xIDBoMm0tMjkgMWgxbTUgMGgxbTIgMGg0bTIgMGgzbTEgMGgybTMgMGgybTEgMGgybS0yOSAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMSAwaDJtMyAwaDNtMiAwaDVtMiAwaDJtLTI5IDFoMW0xIDBoM20xIDBoMW0yIDBoMm0yIDBoMW0yIDBoMm01IDBoMm0xIDBoM20tMjkgMWgxbTEgMGgzbTEgMGgxbTEgMGgzbTEgMGgzbTQgMGgybTIgMGgzbTIgMGgxbS0yOSAxaDFtNSAwaDFtMiAwaDFtMSAwaDJtMSAwaDJtMSAwaDRtMSAwaDFtMSAwaDFtMiAwaDFtLTI4IDFoN20xIDBoMW01IDBoMW0xIDBoMm0xIDBoMm0zIDBoMW0yIDBoMiIvPjwvZz48L3N2Zz4K"  # QR code for APP_URL
 ACC, BLUE, GREEN, AMBER, RED = "#e0115f", "#2f7bff", "#1fc77e", "#f5a524", "#ff4d6d"
 
 st.markdown(f"""
@@ -237,6 +239,9 @@ h1,h2,h3,h4,p,li,label,span,div{{color:inherit}}
   background:var(--input)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:12px!important}}
 .stApp input,.stApp textarea{{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}}
 [data-baseweb="select"] span,[data-baseweb="select"] div{{color:var(--ink)}}
+.qr{{margin-top:16px;display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}}
+.qr img{{width:92px;height:92px;border-radius:10px;background:#fff;flex:none}}
+.qr b{{display:block;font-size:.85rem;color:var(--ink)}}.qr span{{font-size:.75rem;color:var(--mut)}}
 [data-testid="stSelectbox"] div:has(> input),[data-testid="stSelectbox"] .react-aria-ComboBox>div,[data-testid="stSelectbox"] button{{background:var(--input)!important;color:var(--ink)!important;border-color:var(--line)!important}}
 [data-testid="stSelectbox"] div:has(> input):focus-within{{border-color:var(--acc)!important}}
 [data-testid="stSelectbox"] input::placeholder{{color:var(--mut)!important;-webkit-text-fill-color:var(--mut)}}
@@ -319,7 +324,9 @@ table.t tr:last-child td{{border-bottom:0}}
 .idc .ph{{width:84px;height:104px;border-radius:14px;background:#e8edf8;color:#0b1f4b;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:800;flex:none}}
 .idc small{{color:#c9d4ee}}
 .hint{{color:var(--mut);font-size:.8rem}}
-@media(max-width:800px){{.hero{{grid-template-columns:1fr}}.hero h2{{font-size:2.3rem!important}}}}
+@media(max-width:800px){{.hero{{grid-template-columns:1fr}}.hero h2{{font-size:2.3rem!important}}
+.kpis{{grid-template-columns:1fr 1fr;gap:10px}}.kpi{{padding:12px 14px;align-items:flex-start}}.kpi .ico{{transform:scale(.8);transform-origin:top right}}
+.kpi b{{font-size:1.3rem!important}}.qr{{display:none}}}}
 </style>""", unsafe_allow_html=True)
 
 from html import escape as esc
@@ -904,6 +911,8 @@ with st.sidebar:
     st.write("")
     st.segmented_control("Theme", ["Black glass", "White"], key="theme", label_visibility="collapsed")
     st.markdown(f"<div class='hint' style='margin-top:10px'>IIM Bodh Gaya · Term V<br>Data: simulated term, resets on restart</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='qr'><img src='data:image/svg+xml;base64,{QR_SVG}' alt='QR code for the app'>"
+                "<div><b>Open on your phone</b><span>Scan with the camera or Google Lens</span></div></div>", unsafe_allow_html=True)
 
 ANIM_CSS = """<style>
 @keyframes cnt{from{--num:0}}
